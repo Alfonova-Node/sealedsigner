@@ -1,0 +1,16 @@
+name: zadi-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe zadi
+        run: |
+          echo "== GET /api/stats"
+          curl -s -m 20 https://zadi-20.com/api/stats -w '\n[%{http_code}]\n' || echo CURL_FAIL
+          echo "== POST /mcp initialize"
+          curl -s -m 20 -X POST https://zadi-20.com/mcp \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"1.0"}}}' \
+            -w '\n[%{http_code}]\n' || echo CURL_FAIL
