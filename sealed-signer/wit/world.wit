@@ -1,0 +1,36 @@
+package z:sealed-signer@0.1.0;
+
+// tenant-base only: no HTTP, so spending policy and ledger never leave the
+// enclave through this contract. The agent proves intent to the host; the
+// contract proves the spend fits the policy the user enrolled.
+world sealed-signer {
+  import host:tenant/tenant-context@2.0.0;
+  import host:interfaces/logging@2.4.0;
+  import host:interfaces/kv-store@2.4.0;
+
+  export contracts;
+}
+
+interface contracts {
+  record generic-input {
+    input:        option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context:      option<list<u8>>,
+  }
+
+  // The user enrolls (or replaces) their own spending policy. Refused on a
+  // delegated call.
+  enroll: func(req: generic-input) -> result<list<u8>, string>;
+
+  // Yes/no: may this spend go through? The user directly, or an agent they
+  // granted whose DID is allow-listed in the policy. On an allowed delegated
+  // spend the daily ledger is advanced. Never returns a stored value.
+  authorize: func(req: generic-input) -> result<list<u8>, string>;
+
+  // The user deletes their own policy and ledger. Refused on a delegated call.
+  revoke: func(req: generic-input) -> result<list<u8>, string>;
+
+  // Limits and today's position only: what an agent may see, never the
+  // payee allow-list itself.
+  status: func(req: generic-input) -> result<list<u8>, string>;
+}

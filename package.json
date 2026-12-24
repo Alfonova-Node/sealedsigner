@@ -1,0 +1,14 @@
+{
+  "name": "sealedsigner",
+  "version": "1.0.0",
+  "description": "An on-chain agent that executes spends without ever seeing a key — the policy is the authority",
+  "type": "module",
+  "scripts": {
+    "walkthrough": "tsx quickstart.ts",
+    "test:contract": "cargo test --manifest-path sealed-signer/Cargo.toml"
+  },
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^5.51.1",
+    "tsx": "^4.23.16"
+  }
+}
